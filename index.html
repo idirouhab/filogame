@@ -1,60 +1,833 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Filogame</title>
+    <title>Quiz de Frases Célebres - Filósofos e Historiadores</title>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.6;
+        * {
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             min-height: 100vh;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
+            padding: 20px;
         }
+
         .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
             max-width: 800px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            padding: 3rem;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: normal;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .category-menu {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #8b4513, #d2691e);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(30,60,114,0.1), rgba(42,82,152,0.1));
+            border-radius: 15px;
+        }
+
+        .stat {
             text-align: center;
         }
-        h1 {
-            color: #764ba2;
-            margin-bottom: 1rem;
-            font-size: 2.5rem;
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e3c72;
         }
-        p {
-            font-size: 1.1rem;
-            margin-bottom: 1.5rem;
+
+        .stat-label {
+            font-size: 14px;
             color: #666;
+            margin-top: 5px;
+            font-style: italic;
         }
-        .btn {
-            display: inline-block;
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: 500;
-            transition: transform 0.2s ease;
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
         }
-        .btn:hover {
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .quote-container {
+            margin-bottom: 35px;
+            padding: 35px;
+            background: linear-gradient(135deg, #f5f5f5, #ebebeb);
+            border-radius: 15px;
+            border-left: 5px solid #1e3c72;
+            position: relative;
+        }
+
+        .quote-mark {
+            font-size: 60px;
+            color: rgba(30, 60, 114, 0.2);
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: 'Georgia', serif;
+        }
+
+        .quote {
+            font-size: 22px;
+            color: #333;
+            font-style: italic;
+            line-height: 1.6;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: 20px;
+        }
+
+        .era-hint {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+            font-style: normal;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .author-name {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .author-info {
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #f0f4ff;
+            border-color: #1e3c72;
             transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.2);
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s ease;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctAnswer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 12px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanation-text {
+            color: #856404;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .final-score {
+            font-size: 48px;
+            color: #1e3c72;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .grade {
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .grade.excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .grade.good {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .grade.regular {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #8b4513, #d2691e);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 69, 19, 0.4);
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .difficulty-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty-hard {
+            background: #f8d7da;
+            color: #721c24;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Welcome to Filogame</h1>
-        <p>This is your GitHub Pages site. You can customize this page to showcase your project.</p>
-        <a href="#" class="btn">Get Started</a>
+<div class="container">
+    <h1>📚 Quiz de Frases Célebres</h1>
+    <p class="subtitle">"El conocimiento de la historia ilumina el presente"</p>
+
+    <div class="category-menu">
+        <button class="category-btn active" onclick="setCategory('all')">Todas</button>
+        <button class="category-btn" onclick="setCategory('ancient')">Antiguos</button>
+        <button class="category-btn" onclick="setCategory('modern')">Modernos</button>
+        <button class="category-btn" onclick="setCategory('contemporary')">Contemporáneos</button>
     </div>
-</body>
-</html>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="correct">0</div>
+            <div class="stat-label">Correctas</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="total">0</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="percentage">0%</div>
+            <div class="stat-label">Precisión</div>
+        </div>
+    </div>
+
+    <div id="gameArea">
+        <div class="quote-container">
+            <div class="quote-mark">"</div>
+            <div class="quote" id="quote">Cargando...</div>
+            <div class="era-hint" id="eraHint"></div>
+            <div class="difficulty-badge" id="difficultyBadge"></div>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="explanation" id="explanation">
+            <div class="explanation-text" id="explanationText"></div>
+        </div>
+
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente Frase →</button>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <h2>🎓 ¡Quiz Completado!</h2>
+        <div class="final-score" id="finalScore">0/0</div>
+        <div class="grade" id="grade"></div>
+        <p style="font-size: 18px; color: #666; margin-top: 20px; font-style: italic;">
+            "La sabiduría comienza con el asombro" - Sócrates
+        </p>
+        <button class="restart-btn" onclick="restartGame()">Jugar de Nuevo</button>
+    </div>
+</div>
+
+<script>
+    // Base de datos de frases célebres
+    const quotes = [
+        // Filósofos Antiguos
+        {
+            quote: "Solo sé que no sé nada",
+            author: "Sócrates",
+            era: "ancient",
+            info: "470-399 a.C. - Filósofo griego",
+            explanation: "Esta famosa paradoja socrática refleja la humildad intelectual y el reconocimiento de los límites del conocimiento humano.",
+            difficulty: "easy",
+            options: ["Sócrates", "Platón", "Aristóteles", "Heráclito"]
+        },
+        {
+            quote: "El hombre es la medida de todas las cosas",
+            author: "Protágoras",
+            era: "ancient",
+            info: "490-420 a.C. - Sofista griego",
+            explanation: "Protágoras expresó así el relativismo: cada persona percibe la realidad de manera diferente y todas las percepciones son válidas.",
+            difficulty: "medium",
+            options: ["Protágoras", "Sócrates", "Platón", "Parménides"]
+        },
+        {
+            quote: "Pienso, luego existo",
+            author: "René Descartes",
+            era: "modern",
+            info: "1596-1650 - Filósofo francés",
+            explanation: "El 'Cogito ergo sum' es el fundamento del racionalismo cartesiano: la única certeza indudable es la propia existencia como ser pensante.",
+            difficulty: "easy",
+            options: ["René Descartes", "Immanuel Kant", "David Hume", "John Locke"]
+        },
+        {
+            quote: "El hombre nace libre, pero en todos lados está encadenado",
+            author: "Jean-Jacques Rousseau",
+            era: "modern",
+            info: "1712-1778 - Filósofo ilustrado",
+            explanation: "Rousseau criticaba así la sociedad de su tiempo, argumentando que las instituciones corrompen la bondad natural del ser humano.",
+            difficulty: "easy",
+            options: ["Jean-Jacques Rousseau", "Voltaire", "Montesquieu", "John Locke"]
+        },
+        {
+            quote: "La vida no examinada no merece ser vivida",
+            author: "Sócrates",
+            era: "ancient",
+            info: "470-399 a.C. - Filósofo griego",
+            explanation: "Sócrates defendía que la reflexión y el autoconocimiento son esenciales para una vida plena y significativa.",
+            difficulty: "medium",
+            options: ["Sócrates", "Aristóteles", "Epicuro", "Marco Aurelio"]
+        },
+        {
+            quote: "Dios ha muerto",
+            author: "Friedrich Nietzsche",
+            era: "contemporary",
+            info: "1844-1900 - Filósofo alemán",
+            explanation: "Nietzsche no celebraba la 'muerte de Dios', sino que advertía sobre la crisis de valores que seguiría al declive de la religión en Occidente.",
+            difficulty: "easy",
+            options: ["Friedrich Nietzsche", "Karl Marx", "Søren Kierkegaard", "Arthur Schopenhauer"]
+        },
+        {
+            quote: "No se puede pisar dos veces el mismo río",
+            author: "Heráclito",
+            era: "ancient",
+            info: "540-480 a.C. - Filósofo presocrático",
+            explanation: "Heráclito ilustraba así su doctrina del cambio perpetuo: todo fluye constantemente y nada permanece igual.",
+            difficulty: "medium",
+            options: ["Heráclito", "Parménides", "Tales de Mileto", "Pitágoras"]
+        },
+        {
+            quote: "El ser humano es un lobo para el ser humano",
+            author: "Thomas Hobbes",
+            era: "modern",
+            info: "1588-1679 - Filósofo inglés",
+            explanation: "Hobbes describía así el estado de naturaleza humano: sin un gobierno fuerte, los humanos vivirían en constante conflicto.",
+            difficulty: "medium",
+            options: ["Thomas Hobbes", "John Locke", "Jean-Jacques Rousseau", "Montesquieu"]
+        },
+        {
+            quote: "La religión es el opio del pueblo",
+            author: "Karl Marx",
+            era: "contemporary",
+            info: "1818-1883 - Filósofo alemán",
+            explanation: "Marx veía la religión como un consuelo ilusorio que impedía a las masas reconocer y combatir su opresión real.",
+            difficulty: "easy",
+            options: ["Karl Marx", "Friedrich Engels", "Vladimir Lenin", "Max Weber"]
+        },
+        {
+            quote: "El infierno son los otros",
+            author: "Jean-Paul Sartre",
+            era: "contemporary",
+            info: "1905-1980 - Filósofo existencialista",
+            explanation: "En su obra 'A puerta cerrada', Sartre expresaba cómo la mirada y el juicio de otros puede convertirse en una tortura.",
+            difficulty: "medium",
+            options: ["Jean-Paul Sartre", "Albert Camus", "Simone de Beauvoir", "Martin Heidegger"]
+        },
+        {
+            quote: "La historia se repite, primero como tragedia, después como farsa",
+            author: "Karl Marx",
+            era: "contemporary",
+            info: "1818-1883 - Filósofo alemán",
+            explanation: "Marx observaba cómo los eventos históricos parecen repetirse, pero de forma degradada y ridícula en su segunda aparición.",
+            difficulty: "hard",
+            options: ["Karl Marx", "Georg Hegel", "Friedrich Engels", "Antonio Gramsci"]
+        },
+        {
+            quote: "El fin justifica los medios",
+            author: "Nicolás Maquiavelo",
+            era: "modern",
+            info: "1469-1527 - Filósofo político italiano",
+            explanation: "Aunque Maquiavelo nunca escribió exactamente esta frase, resume su pragmatismo político expuesto en 'El Príncipe'.",
+            difficulty: "easy",
+            options: ["Nicolás Maquiavelo", "Thomas Hobbes", "Jean Bodin", "Hugo Grocio"]
+        },
+        {
+            quote: "Conócete a ti mismo",
+            author: "Inscripción de Delfos",
+            era: "ancient",
+            info: "Oráculo de Delfos - Grecia antigua",
+            explanation: "Esta máxima del templo de Apolo en Delfos fue adoptada por Sócrates como principio fundamental de su filosofía.",
+            difficulty: "hard",
+            options: ["Inscripción de Delfos", "Sócrates", "Platón", "Tales de Mileto"]
+        },
+        {
+            quote: "Todo fluye, nada permanece",
+            author: "Heráclito",
+            era: "ancient",
+            info: "540-480 a.C. - Filósofo presocrático",
+            explanation: "Heráclito enseñaba que el cambio es la única constante en el universo, todo está en perpetuo movimiento.",
+            difficulty: "medium",
+            options: ["Heráclito", "Parménides", "Empédocles", "Anaxágoras"]
+        },
+        {
+            quote: "El conocimiento es poder",
+            author: "Francis Bacon",
+            era: "modern",
+            info: "1561-1626 - Filósofo empirista inglés",
+            explanation: "Bacon defendía que el conocimiento científico permite al ser humano dominar la naturaleza y mejorar su condición.",
+            difficulty: "easy",
+            options: ["Francis Bacon", "René Descartes", "John Locke", "Isaac Newton"]
+        },
+        {
+            quote: "Actúa de tal manera que tu máxima pueda convertirse en ley universal",
+            author: "Immanuel Kant",
+            era: "modern",
+            info: "1724-1804 - Filósofo alemán",
+            explanation: "El imperativo categórico kantiano establece que debemos actuar según principios que querríamos ver aplicados universalmente.",
+            difficulty: "hard",
+            options: ["Immanuel Kant", "Georg Hegel", "Johann Fichte", "Friedrich Schelling"]
+        },
+        {
+            quote: "La libertad es el reconocimiento de la necesidad",
+            author: "Baruch Spinoza",
+            era: "modern",
+            info: "1632-1677 - Filósofo racionalista",
+            explanation: "Spinoza argumentaba que la verdadera libertad viene de comprender las leyes necesarias que gobiernan el universo.",
+            difficulty: "hard",
+            options: ["Baruch Spinoza", "Gottfried Leibniz", "René Descartes", "Blaise Pascal"]
+        },
+        {
+            quote: "No hay hechos, solo interpretaciones",
+            author: "Friedrich Nietzsche",
+            era: "contemporary",
+            info: "1844-1900 - Filósofo alemán",
+            explanation: "Nietzsche cuestionaba la existencia de verdades objetivas, argumentando que todo conocimiento está mediado por perspectivas.",
+            difficulty: "medium",
+            options: ["Friedrich Nietzsche", "Martin Heidegger", "Michel Foucault", "Jacques Derrida"]
+        },
+        {
+            quote: "El hombre es condenado a ser libre",
+            author: "Jean-Paul Sartre",
+            era: "contemporary",
+            info: "1905-1980 - Filósofo existencialista",
+            explanation: "Sartre expresaba que no elegimos nacer libres, pero una vez existiendo, somos responsables de todas nuestras decisiones.",
+            difficulty: "medium",
+            options: ["Jean-Paul Sartre", "Albert Camus", "Søren Kierkegaard", "Martin Heidegger"]
+        },
+        {
+            quote: "Donde no hay justicia es peligroso tener razón",
+            author: "Francisco de Quevedo",
+            era: "modern",
+            info: "1580-1645 - Escritor español",
+            explanation: "Quevedo advertía sobre los peligros de decir la verdad en sistemas corruptos o tiránicos.",
+            difficulty: "hard",
+            options: ["Francisco de Quevedo", "Baltasar Gracián", "Miguel de Cervantes", "Luis de Góngora"]
+        },
+        {
+            quote: "Dame un punto de apoyo y moveré el mundo",
+            author: "Arquímedes",
+            era: "ancient",
+            info: "287-212 a.C. - Matemático griego",
+            explanation: "Arquímedes ilustraba así el poder de la palanca y los principios mecánicos que había descubierto.",
+            difficulty: "easy",
+            options: ["Arquímedes", "Pitágoras", "Euclides", "Tales de Mileto"]
+        },
+        {
+            quote: "Los límites de mi lenguaje son los límites de mi mundo",
+            author: "Ludwig Wittgenstein",
+            era: "contemporary",
+            info: "1889-1951 - Filósofo austríaco",
+            explanation: "Wittgenstein argumentaba que solo podemos pensar y conocer aquello para lo que tenemos palabras.",
+            difficulty: "hard",
+            options: ["Ludwig Wittgenstein", "Bertrand Russell", "Karl Popper", "Rudolf Carnap"]
+        },
+        {
+            quote: "La historia es la filosofía enseñada con ejemplos",
+            author: "Tucídides",
+            era: "ancient",
+            info: "460-395 a.C. - Historiador griego",
+            explanation: "Tucídides veía la historia no solo como narración de hechos, sino como fuente de lecciones universales sobre la naturaleza humana.",
+            difficulty: "hard",
+            options: ["Tucídides", "Heródoto", "Jenofonte", "Polibio"]
+        },
+        {
+            quote: "Si quieres la paz, prepárate para la guerra",
+            author: "Vegecio",
+            era: "ancient",
+            info: "Siglo IV d.C. - Escritor militar romano",
+            explanation: "Esta máxima militar romana (Si vis pacem, para bellum) argumenta que la disuasión militar previene conflictos.",
+            difficulty: "medium",
+            options: ["Vegecio", "Julio César", "Marco Aurelio", "Cicerón"]
+        },
+        {
+            quote: "El que no conoce la historia está condenado a repetirla",
+            author: "George Santayana",
+            era: "contemporary",
+            info: "1863-1952 - Filósofo español-estadounidense",
+            explanation: "Santayana advertía sobre la importancia de aprender de los errores históricos para no cometerlos nuevamente.",
+            difficulty: "easy",
+            options: ["George Santayana", "Edmund Burke", "Lord Acton", "Arnold Toynbee"]
+        },
+        {
+            quote: "La propiedad es un robo",
+            author: "Pierre-Joseph Proudhon",
+            era: "contemporary",
+            info: "1809-1865 - Filósofo anarquista francés",
+            explanation: "Proudhon cuestionaba la legitimidad de la propiedad privada, especialmente cuando genera desigualdad y explotación.",
+            difficulty: "hard",
+            options: ["Pierre-Joseph Proudhon", "Mikhail Bakunin", "Karl Marx", "Peter Kropotkin"]
+        },
+        {
+            quote: "El medio es el mensaje",
+            author: "Marshall McLuhan",
+            era: "contemporary",
+            info: "1911-1980 - Teórico de la comunicación",
+            explanation: "McLuhan argumentaba que el medio de comunicación en sí mismo, no su contenido, es lo que transforma la sociedad.",
+            difficulty: "hard",
+            options: ["Marshall McLuhan", "Noam Chomsky", "Jürgen Habermas", "Umberto Eco"]
+        },
+        {
+            quote: "Todo lo sólido se desvanece en el aire",
+            author: "Karl Marx",
+            era: "contemporary",
+            info: "1818-1883 - Filósofo alemán",
+            explanation: "Marx describía así cómo el capitalismo destruye constantemente las estructuras tradicionales para crear nuevas.",
+            difficulty: "hard",
+            options: ["Karl Marx", "Friedrich Engels", "Max Weber", "Émile Durkheim"]
+        },
+        {
+            quote: "No se nace mujer, se llega a serlo",
+            author: "Simone de Beauvoir",
+            era: "contemporary",
+            info: "1908-1986 - Filósofa feminista francesa",
+            explanation: "De Beauvoir argumentaba que la feminidad es una construcción social, no un destino biológico.",
+            difficulty: "medium",
+            options: ["Simone de Beauvoir", "Judith Butler", "Betty Friedan", "Virginia Woolf"]
+        },
+        {
+            quote: "Es mejor ser temido que amado",
+            author: "Nicolás Maquiavelo",
+            era: "modern",
+            info: "1469-1527 - Filósofo político italiano",
+            explanation: "En 'El Príncipe', Maquiavelo aconsejaba que el temor es más confiable que el amor para mantener el poder político.",
+            difficulty: "easy",
+            options: ["Nicolás Maquiavelo", "Thomas Hobbes", "Cardinal Richelieu", "Cesare Borgia"]
+        },
+        {
+            quote: "El poder tiende a corromper, el poder absoluto corrompe absolutamente",
+            author: "Lord Acton",
+            era: "contemporary",
+            info: "1834-1902 - Historiador británico",
+            explanation: "Lord Acton advertía sobre los peligros de la concentración de poder sin controles ni límites.",
+            difficulty: "medium",
+            options: ["Lord Acton", "Edmund Burke", "John Stuart Mill", "Alexis de Tocqueville"]
+        },
+        {
+            quote: "Hay que cultivar nuestro jardín",
+            author: "Voltaire",
+            era: "modern",
+            info: "1694-1778 - Filósofo ilustrado francés",
+            explanation: "Al final de 'Cándido', Voltaire sugiere ocuparse de los propios asuntos y trabajar constructivamente en lugar de filosofar.",
+            difficulty: "medium",
+            options: ["Voltaire", "Denis Diderot", "Jean-Jacques Rousseau", "Montesquieu"]
+        },
+        {
+            quote: "Atrévete a saber",
+            author: "Immanuel Kant",
+            era: "modern",
+            info: "1724-1804 - Filósofo alemán",
+            explanation: "Kant adoptó el lema latino 'Sapere aude' como divisa de la Ilustración: tener el valor de usar la propia razón.",
+            difficulty: "hard",
+            options: ["Immanuel Kant", "Christian Wolff", "Gottfried Leibniz", "Johann Herder"]
+        },
+        {
+            quote: "La vida es sueño",
+            author: "Pedro Calderón de la Barca",
+            era: "modern",
+            info: "1600-1681 - Dramaturgo español",
+            explanation: "Calderón exploraba la naturaleza ilusoria de la realidad y la dificultad de distinguir entre sueño y vigilia.",
+            difficulty: "medium",
+            options: ["Pedro Calderón de la Barca", "Lope de Vega", "Francisco de Quevedo", "Tirso de Molina"]
+        },
+        {
+            quote: "La educación es el arma más poderosa para cambiar el mundo",
+            author: "Nelson Mandela",
+            era: "contemporary",
+            info: "1918-2013 - Líder sudafricano",
+            explanation: "Mandela enfatizaba que la educación es fundamental para superar la ignorancia, el prejuicio y la opresión.",
+            difficulty: "easy",
+            options: ["Nelson Mandela", "Martin Luther King Jr.", "Mahatma Gandhi", "Desmond Tutu"]
+        },
+        {
+            quote: "En tiempos de guerra, la verdad es la primera víctima",
+            author: "Esquilo",
+            era: "ancient",
+            info: "525-456 a.C. - Dramaturgo griego",
+            explanation: "Esta observación sobre cómo la propaganda y la desinformación florecen durante los conflictos sigue siendo relevante.",
+            difficulty: "hard",
+            options: ["Esquilo", "Sófocles", "Eurípides", "Aristófanes"]
+        },
+        {
+            quote: "La revolución no es un evento, es un proceso",
+            author: "Fidel Castro",
+            era: "contemporary",
+            info: "1926-2016 - Líder revolucionario cubano",
+            explanation: "Castro argumentaba que las transformaciones sociales profundas requieren tiempo y cambios continuos.",
+            difficulty: "hard",
+            options: ["Fidel Castro", "Che Guevara", "Ho Chi Minh", "Mao Zedong"]
+        },
+        {
+            quote: "No hay camino para la paz, la paz es el camino",
+            author: "Mahatma Gandhi",
+            era: "contemporary",
+            info: "1869-1948 - Líder independentista indio",
+            explanation: "Gandhi defendía que los medios violentos nunca pueden crear una paz verdadera; la paz debe ser el método mismo.",
+            difficulty: "easy",
+            options: ["Mahatma Gandhi", "Martin Luther King Jr.", "Dalai Lama", "Albert Schweitzer"]
+        },
+        {
+            quote: "La imaginación es más importante que el conocimiento",
+            author: "Albert Einstein",
+            era: "contemporary",
+            info: "1879-1955 - Físico alemán",
+            explanation: "Einstein valoraba la creatividad sobre la mera acumulación de datos, pues la imaginación abre nuevas posibilidades.",
+            difficulty: "easy",
+            options: ["Albert Einstein", "Niels Bohr", "Werner Heisenberg", "Max Planck"]
+        },
+        {
+            quote: "El que controla el pasado controla el futuro",
+            author: "George Orwell",
+            era: "contemporary",
+            info: "1903-1950 - Escritor británico",
+            explanation: "En '1984', Orwell mostraba cómo los regímenes totalitarios manipulan la historia para mantener su poder.",
+            difficulty: "medium",
+            options: ["George Orwell", "Aldous Huxley", "Ray Bradbury", "Arthur Koestler"]
+        }
+    ];
+
+    // Variables del juego
+    let currentCategory = 'all';
+    let currentQuotes = [...quotes];
+    let usedQuotes = [];
+    let currentQuestion = null;
+    let correctAnswers = 0;
+    let totalQuestions = 0;
+    let answered = false;
+
+    function shuffleArray(array) {
+        const newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+    }
+
+    function setCategory(category) {
+        currentCategory = category;
+
+        // Actualizar botones
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filtrar frases
+        if (category === 'all') {
+            currentQuotes = [...quotes];
+        } else {
+            currentQuotes = quotes.filter(q => q.era === category);
+        }
+
+        restartGame();
+    }
+
+    function getRandomQuestion() {
+        if (usedQuotes.length >= currentQuotes.length) {
+            usedQuotes = [];
+        }
+
+        const availableQuotes = currentQuotes.filter(quote =>
+            !usedQuotes.find(used => used.quote === quote.quote)
+        );
+
+        const randomIndex = Math.floor(Math.random() * availableQuotes.length);
+        const question = availableQuotes[randomIndex];
+        usedQuotes.push(question);
+
+    // Obtener opciones (incluir la correcta + 3 incorrectas ale
